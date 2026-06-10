@@ -1,0 +1,634 @@
+:root {
+  /* Colores base de la interfaz: botones, textos, fondos y bordes. */
+  --orange: #ff6004;
+  --orange-2: #ff8422;
+  --black: #070707;
+  --ink: #151515;
+  --muted: #626977;
+  --line: #e8e8e8;
+  --bg: #f8f8f9;
+  --card: rgba(255, 255, 255, 0.94);
+  --shadow: 0 24px 58px rgba(0, 0, 0, 0.12);
+  --radius-xl: 24px;
+  --radius-lg: 18px;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+/* Fondo general de la página con manchas suaves de color. */
+body {
+  margin: 0;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: 'Poppins', system-ui, sans-serif;
+  background:
+    radial-gradient(circle at 12% 7%, rgba(255, 96, 4, 0.16), transparent 27%),
+    radial-gradient(circle at 92% 15%, rgba(255, 42, 160, 0.14), transparent 30%),
+    linear-gradient(135deg, #ffffff 0%, var(--bg) 58%, #fff0e8 100%);
+  color: var(--ink);
+}
+
+.page-shell {
+  /* Limita el ancho máximo para que no se estire demasiado en pantallas grandes. */
+  width: min(100%, 1440px);
+  margin: 0 auto;
+  padding: clamp(12px, 3vw, 34px);
+}
+
+.hero {
+  /* Encabezado con título principal y descripción corta. */
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--orange);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.76rem;
+}
+
+.hero h1 {
+  margin: 0;
+  color: var(--black);
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-size: clamp(1.95rem, 5.4vw, 4.7rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.subcopy {
+  max-width: 720px;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: clamp(0.95rem, 1.25vw, 1.08rem);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.layout {
+  /* Distribuye la ruleta y el panel de participantes en dos columnas. */
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.75fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.wheel-card,
+.control-card {
+  /* Tarjetas blancas que agrupan la ruleta y los controles. */
+  background: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: var(--shadow);
+  border-radius: var(--radius-xl);
+}
+
+.wheel-card { padding: clamp(14px, 2.2vw, 26px); }
+.control-card { padding: clamp(16px, 2vw, 22px); }
+
+.wheel-wrap {
+  /* Mantiene la ruleta cuadrada y centrada. */
+  position: relative;
+  width: min(100%, 760px, 76vh);
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+
+#wheel {
+  /* Canvas donde JavaScript dibuja los segmentos de la ruleta. */
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 20px 34px rgba(0, 0, 0, 0.16));
+}
+
+.pointer {
+  /* Flecha fija que marca el segmento ganador. */
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 18px solid transparent;
+  border-right: 18px solid transparent;
+  border-top: 36px solid var(--black);
+  z-index: 4;
+}
+
+.pointer::after {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: -36px;
+  width: 16px;
+  height: 16px;
+  background: var(--orange);
+  border-radius: 50%;
+}
+
+.wheel-center {
+  /* Centra el logo encima del canvas sin bloquear clics. */
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.logo-disc {
+  /* Cápsula blanca para que el logo horizontal se lea sobre cualquier color. */
+  width: clamp(150px, 38%, 270px);
+  min-height: clamp(76px, 14%, 118px);
+  border-radius: 999px;
+  background: #fff;
+  border: clamp(8px, 1.5vw, 14px) solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.18), inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 16px 18px;
+}
+
+.logo-disc img {
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  display: block;
+}
+
+.actions-bar,
+.toolbar,
+.modal-actions {
+  /* Fila flexible para botones, adaptable en móvil. */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.actions-bar {
+  justify-content: center;
+  margin-top: 22px;
+}
+
+.btn {
+  /* Estilo común para todos los botones. */
+  border: 0;
+  border-radius: 999px;
+  padding: 14px 20px;
+  font: inherit;
+  font-size: clamp(0.82rem, 1.8vw, 0.95rem);
+  font-weight: 900;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+}
+
+.btn:hover { transform: translateY(-1px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--orange), var(--orange-2));
+  color: #fff;
+  box-shadow: 0 12px 24px rgba(255, 96, 4, 0.3);
+}
+
+.btn-secondary {
+  background: var(--black);
+  color: #fff;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
+}
+
+.btn-ghost {
+  background: #fff;
+  color: var(--black);
+  border: 2px solid var(--black);
+}
+
+.slim { padding-block: 12px; }
+
+.winner-panel,
+.winners-box {
+  /* Bloques inferiores: resultado actual y lista acumulada de ganadores. */
+  margin-top: 20px;
+  border-radius: var(--radius-lg);
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
+.winner-panel {
+  padding: 20px 22px;
+  background: linear-gradient(135deg, rgba(255, 96, 4, 0.12), rgba(255, 42, 160, 0.08));
+}
+
+.winner-label {
+  margin: 0 0 4px;
+  color: var(--orange);
+  font-size: 0.82rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+#winnerName {
+  margin: 0;
+  color: var(--black);
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-size: clamp(1.55rem, 3.5vw, 3rem);
+  font-weight: 900;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+#winnerHint { margin: 8px 0 0; color: var(--muted); line-height: 1.45; }
+
+.winners-box { overflow: hidden; }
+
+.winners-head,
+.participants-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--black);
+}
+
+.winners-head strong,
+.participants-head strong {
+  text-transform: uppercase;
+  font-weight: 900;
+}
+
+.winners-head span,
+.participants-head span {
+  color: var(--orange);
+  font-weight: 900;
+  text-align: right;
+}
+
+#winnersList {
+  margin: 0;
+  padding: 0;
+  list-style-position: inside;
+  max-height: 220px;
+  overflow: auto;
+}
+
+#winnersList li {
+  padding: 12px 16px;
+  border-bottom: 1px solid #f1f1f1;
+  font-weight: 900;
+  color: var(--black);
+  overflow-wrap: anywhere;
+}
+
+#winnersList li:last-child { border-bottom: 0; }
+
+.control-head {
+  /* Cabecera del panel de participantes con contador. */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.control-head h3 {
+  margin: 0;
+  color: var(--black);
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-size: 1.75rem;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.count-badge {
+  background: var(--black);
+  color: #fff;
+  font-size: 0.84rem;
+  font-weight: 900;
+  padding: 8px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+textarea {
+  /* Área donde se pegan los nombres, uno por línea. */
+  width: 100%;
+  min-height: clamp(180px, 28vh, 250px);
+  resize: vertical;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  padding: 16px;
+  font: inherit;
+  font-weight: 700;
+  outline: none;
+  background: #fff;
+}
+
+textarea:focus {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 4px rgba(255, 96, 4, 0.12);
+}
+
+.toolbar { margin-top: 14px; }
+
+.participants-box {
+  /* Vista previa de los participantes que todavía están en la ruleta. */
+  margin-top: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  overflow: hidden;
+}
+
+#previewList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 280px;
+  overflow: auto;
+}
+
+#previewList li {
+  padding: 12px 16px;
+  border-bottom: 1px solid #f1f1f1;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 10px;
+}
+
+#previewList li:last-child { border-bottom: 0; }
+#previewList .index { color: var(--orange); font-weight: 800; }
+#previewList .name { color: var(--black); font-weight: 700; overflow-wrap: anywhere; }
+
+#confettiCanvas {
+  /* Capa superior usada para dibujar confeti sin mover la interfaz. */
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.winner-modal {
+  /* Modal oculto por defecto; se abre al seleccionar ganador. */
+  position: fixed;
+  inset: 0;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease;
+  z-index: 40;
+}
+
+.winner-modal.is-open {
+  /* Clase que activa la visibilidad del modal. */
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-backdrop {
+  /* Fondo oscuro detrás de la ventana emergente. */
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(7px);
+}
+
+.modal-card {
+  /* Tarjeta central que muestra el ganador. */
+  position: absolute;
+  left: var(--modal-left, 50%);
+  top: var(--modal-top, 50%);
+  width: min(calc(100vw - 32px), 500px);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(255, 96, 4, 0.22), transparent 34%),
+    #fff;
+  padding: clamp(22px, 4vw, 34px);
+  text-align: center;
+  box-shadow: 0 34px 90px rgba(0, 0, 0, 0.32);
+  transform: translate(-50%, calc(-50% + 16px)) scale(0.96);
+  transition: transform .22s ease;
+  overflow: hidden;
+}
+
+.winner-modal.is-open .modal-card { transform: translate(-50%, -50%) scale(1); }
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--black);
+  background: #fff;
+  color: var(--black);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-kicker {
+  margin: 0 0 8px;
+  color: var(--orange);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: clamp(0.68rem, 1.7vw, 0.78rem);
+}
+
+.modal-card h2 {
+  margin: 0;
+  color: var(--black);
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-size: clamp(2rem, 5.4vw, 3.35rem);
+  font-weight: 800;
+  line-height: 1.04;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.modal-winner {
+  margin: 16px auto 12px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--orange), #ff2c2e);
+  color: #fff;
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-size: clamp(1.45rem, 4.2vw, 2.65rem);
+  font-weight: 800;
+  line-height: 1.08;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  box-shadow: 0 18px 36px rgba(255, 96, 4, 0.3);
+}
+
+.modal-copy {
+  max-width: 390px;
+  margin: 0 auto 18px;
+  color: var(--muted);
+  line-height: 1.42;
+  font-size: clamp(0.82rem, 2.1vw, 0.96rem);
+  font-weight: 600;
+}
+
+.modal-actions { justify-content: center; }
+
+@media (max-width: 1100px) {
+  /* En tablet la interfaz pasa a una sola columna. */
+  .layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 700px) {
+  /* Ajustes para teléfonos: botones completos y espacios más compactos. */
+  .page-shell { padding: 12px; }
+  .wheel-card,
+  .control-card { border-radius: 18px; }
+  .actions-bar,
+  .toolbar,
+  .modal-actions { flex-direction: column; align-items: stretch; }
+  .btn { width: 100%; }
+  .control-head { flex-direction: column; align-items: start; }
+  .winners-head,
+  .participants-head { flex-direction: column; }
+  .winners-head span,
+  .participants-head span { text-align: left; }
+  textarea { min-height: 200px; }
+  .pointer {
+    top: 8px;
+    border-left-width: 14px;
+    border-right-width: 14px;
+    border-top-width: 28px;
+  }
+  .modal-card {
+    left: 50%;
+    top: 50%;
+    width: min(calc(100vw - 24px), 420px);
+    padding: 22px 18px;
+  }
+  .modal-card h2 {
+    font-size: clamp(1.75rem, 9vw, 2.55rem);
+  }
+  .modal-winner {
+    font-size: clamp(1.25rem, 7.5vw, 2rem);
+    padding: 12px 14px;
+  }
+  .modal-kicker,
+  .modal-copy {
+    font-size: 0.78rem;
+  }
+}
+
+/* Refuerzo responsive global: evita desbordes y mejora tablet, móvil y pantallas bajas. */
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .control-card {
+    width: min(100%, 760px);
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .page-shell { padding: 10px; }
+  .hero { margin-bottom: 14px; }
+  .eyebrow {
+    font-size: 0.64rem;
+    line-height: 1.25;
+  }
+  .hero h1 {
+    font-size: clamp(1.8rem, 13vw, 3rem);
+  }
+  .subcopy {
+    font-size: 0.88rem;
+  }
+  .wheel-card,
+  .control-card {
+    border-radius: 18px;
+    padding: 14px;
+  }
+  .wheel-wrap {
+    width: min(100%, 94vw, 62vh);
+  }
+  .logo-disc {
+    width: clamp(112px, 40%, 170px);
+    min-height: clamp(58px, 13vw, 84px);
+    padding: 10px 12px;
+  }
+  .actions-bar {
+    margin-top: 14px;
+  }
+  .winner-panel {
+    padding: 16px;
+  }
+  #winnerName {
+    font-size: clamp(1.35rem, 9vw, 2.2rem);
+  }
+  textarea {
+    min-height: 180px;
+  }
+}
+
+@media (max-width: 420px) {
+  .page-shell { padding: 8px; }
+  .wheel-card,
+  .control-card {
+    padding: 12px;
+  }
+  .wheel-wrap {
+    width: min(100%, 92vw);
+  }
+  .btn {
+    padding: 12px 14px;
+  }
+  .winners-head,
+  .participants-head,
+  #previewList li,
+  #winnersList li {
+    padding: 11px 12px;
+  }
+  .modal-card {
+    width: calc(100vw - 18px);
+    padding: 20px 14px;
+  }
+}
+
+@media (max-height: 680px) and (min-width: 701px) {
+  .wheel-wrap {
+    width: min(100%, 640px, 68vh);
+  }
+  .hero {
+    margin-bottom: 16px;
+  }
+  .winner-panel,
+  .winners-box {
+    margin-top: 14px;
+  }
+}

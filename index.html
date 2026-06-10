@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ruleta COOPEMAC</title>
+
+  <!-- Tipografía usada: Poppins con varios pesos para títulos, botones y textos. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Encabezado principal de la página. -->
+    <header class="hero">
+      <div>
+        <p class="eyebrow">COOPEMAC · Sorteos & Dinámicas</p>
+        <h1>Ruleta</h1>
+        <p class="subcopy">Ingresa participantes, gira la ruleta y cada ganador pasa automáticamente al listado.</p>
+      </div>
+    </header>
+
+    <!-- Contenedor de dos columnas: ruleta a la izquierda y controles a la derecha. -->
+    <main class="layout">
+      <section class="wheel-card">
+        <!-- Área visual de la ruleta: puntero, canvas y logo central. -->
+        <div class="wheel-wrap">
+          <div class="pointer" aria-hidden="true"></div>
+          <canvas id="wheel" width="720" height="720"></canvas>
+          <div class="wheel-center">
+            <div class="logo-disc">
+              <img src="assets/logo-coopemac.png" alt="COOPEMAC R.L." />
+            </div>
+          </div>
+        </div>
+
+        <!-- Botones principales para iniciar el sorteo o reiniciar todo. -->
+        <div class="actions-bar">
+          <button id="spinBtn" class="btn btn-primary">Girar ruleta</button>
+          <button id="resetBtn" class="btn btn-ghost">Reiniciar todo</button>
+        </div>
+
+        <!-- Muestra el último participante seleccionado. -->
+        <div class="winner-panel" id="winnerPanel">
+          <p class="winner-label">Resultado</p>
+          <h2 id="winnerName">Aún no hay ganador</h2>
+          <p id="winnerHint">La ruleta seleccionará a una persona al azar.</p>
+        </div>
+
+        <!-- Lista acumulada de ganadores; cada ganador sale de la ruleta y aparece aquí. -->
+        <div class="winners-box">
+          <div class="winners-head">
+            <strong>Ganadores</strong>
+            <span id="winnersCount">0 seleccionados</span>
+          </div>
+          <ol id="winnersList"></ol>
+        </div>
+      </section>
+
+      <!-- Panel donde se pegan, limpian y revisan los participantes activos. -->
+      <aside class="control-card">
+        <div class="control-head">
+          <h3>Participantes</h3>
+          <span id="countBadge" class="count-badge">0 entradas</span>
+        </div>
+
+        <label class="field-label" for="entries">Escribe o pega un nombre por línea</label>
+        <textarea id="entries" placeholder="Ejemplo:
+María López
+Juan Pérez
+Ana García"></textarea>
+
+        <div class="toolbar">
+          <button id="updateBtn" class="btn btn-primary slim">Actualizar ruleta</button>
+          <button id="dedupeBtn" class="btn btn-secondary slim">Quitar duplicados</button>
+        </div>
+
+        <div class="participants-box">
+          <div class="participants-head">
+            <strong>En ruleta</strong>
+            <span id="previewInfo">Sin participantes</span>
+          </div>
+          <ul id="previewList"></ul>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Canvas que se usa solo para pintar la animación de confeti encima de la página. -->
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- Ventana emergente que aparece cuando la ruleta selecciona un ganador. -->
+  <div class="winner-modal" id="winnerModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" data-close-modal></div>
+    <section class="modal-card">
+      <button class="modal-close" type="button" id="closeModalBtn" aria-label="Cerrar">×</button>
+      <p class="modal-kicker">Participante seleccionado</p>
+      <h2 id="modalTitle">Seleccionado</h2>
+      <div class="modal-winner" id="modalWinnerName"></div>
+      <p class="modal-copy">Ya fue retirado de la ruleta y guardado en el listado de abajo.</p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="button" id="modalSpinAgainBtn">Girar otra vez</button>
+        <button class="btn btn-ghost" type="button" id="modalCloseActionBtn">Cerrar</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
